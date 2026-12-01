@@ -1,0 +1,129 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    background-color: #FAF6F0;
+    color: #231F20;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    font-stretch: normal;
+    scroll-padding-top: 84px;
+  }
+
+  body {
+    overflow-x: hidden;
+    background-color: #FAF6F0;
+    color: #231F20;
+    font-stretch: normal;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-stretch: normal;
+  }
+
+  :focus-visible {
+    outline: 2px solid #E76F51;
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+}
+
+@layer components {
+  .label-mono {
+    @apply font-sans text-xs font-bold uppercase tracking-[0.14em] text-cocoa;
+  }
+
+  .editorial-field {
+    @apply w-full border-b-2 border-espresso/20 bg-transparent py-2.5 text-sm font-medium text-espresso placeholder:text-muted/85 transition-colors duration-200 focus:border-terracotta focus:outline-none;
+  }
+}
+
+/* Soft film-paper grain overlay inspired by analog editorial */
+.warm-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+}
+
+/* Hold-to-develop analog print animation inspired by Odette Ferro */
+.print-frame {
+  position: relative;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.print-frame img {
+  transition: filter 1.1s ease, opacity 0.8s ease, transform 0.7s ease;
+}
+
+.print-frame.is-blank img {
+  filter: brightness(1.9) contrast(0.35) sepia(0.35);
+  opacity: 0.25;
+  transition: none;
+}
+
+.print-frame.is-developing img {
+  filter: brightness(1) contrast(1) sepia(0);
+  opacity: 1;
+  transition: filter 1.8s cubic-bezier(0.22, 1, 0.36, 1), opacity 1.4s ease;
+}
+
+.hold-progress {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 20;
+  height: 3px;
+  width: 0%;
+  background: linear-gradient(90deg, #FFE8A3, #E76F51);
+  transition: width 0.2s ease;
+}
+
+.hold-progress.is-running {
+  width: 100%;
+  transition: width 0.95s linear;
+}
+
+/* Smooth horizontal touch scrollbar hidden for series tracks */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .marquee-track,
+  .animate-hero-breathe {
+    animation: none;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F3ECE1;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #C9B9A6;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #E76F51;
+}
