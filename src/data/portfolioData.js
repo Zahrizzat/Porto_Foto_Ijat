@@ -6,6 +6,8 @@
  * - Tambah atau ganti foto di folder `public/images/`. Jika belum ada, fallback otomatis tampil rapi.
  */
 
+const asset = (path) => `${import.meta.env.BASE_URL}${path.replace(/^\/+/, '')}`;
+
 export const PORTFOLIO_DATA = {
   brand: {
     studioName: 'Analog.Ijat',
@@ -25,7 +27,7 @@ export const PORTFOLIO_DATA = {
   marqueeItems: ['WISUDA', 'JALANAN', 'HEWAN', 'OLAHRAGA', 'ANALOG.IJAT'],
 
   documents: {
-    pdfPath: '/portfolio-analog-ijat.pdf',
+    pdfPath: asset('portfolio-analog-ijat.pdf'),
     pdfDownloadName: 'PORTO_Zahrizzat_Rahimi_Analog_Ijat.pdf',
     pdfTitle: 'Portofolio PDF Analog.Ijat',
   },
@@ -47,7 +49,7 @@ export const PORTFOLIO_DATA = {
   heroPolaroids: [
     {
       id: 'ijat-profil',
-      src: '/images/about-portrait.jpg',
+      src: asset('images/about-portrait.jpg'),
       alt: 'Zahrizzat Rahimi (Ijat) memegang kamera',
       caption: 'Ijat di balik kamera',
       styleLabel: 'Gaya Hangat',
@@ -58,7 +60,7 @@ export const PORTFOLIO_DATA = {
     },
     {
       id: 'wisuda-seru',
-      src: '/images/wisuda/wisuda-s3-3.jpg',
+      src: asset('images/wisuda/wisuda-s3-3.jpg'),
       alt: 'Empat sahabat wisuda mengangkat topi toga dengan ceria',
       caption: 'Wisuda seru bareng sahabat!',
       styleLabel: 'Gaya Cerah',
@@ -69,7 +71,7 @@ export const PORTFOLIO_DATA = {
     },
     {
       id: 'wisuda-jalan',
-      src: '/images/wisuda/wisuda-s2-2.jpg',
+      src: asset('images/wisuda/wisuda-s2-2.jpg'),
       alt: 'Wisudawati berjalan santai di koridor kampus',
       caption: 'Jalan santai habis wisuda',
       styleLabel: 'Gaya Film',
@@ -80,7 +82,7 @@ export const PORTFOLIO_DATA = {
     },
     {
       id: 'wisuda-keluarga',
-      src: '/images/wisuda/wisuda-s1-3.jpg',
+      src: asset('images/wisuda/wisuda-s1-3.jpg'),
       alt: 'Foto keluarga wisuda duduk ceria di tangga',
       caption: 'Momen akrab bareng keluarga',
       styleLabel: 'Gaya Klasik B&W',
@@ -104,28 +106,28 @@ export const PORTFOLIO_DATA = {
       id: 'wisuda',
       title: 'Wisuda',
       desc: 'Potret solo, keluarga, sampai seru-seruan bareng teman.',
-      image: '/images/wisuda/wisuda-s3-3.jpg',
+      image: asset('images/wisuda/wisuda-s3-3.jpg'),
       tone: 'butter',
     },
     {
       id: 'jalanan',
       title: 'Jalanan',
       desc: 'Momen spontan di sudut kota dan cahaya sore.',
-      image: '/images/focus-jalanan.jpg',
+      image: asset('images/focus-jalanan.jpg'),
       tone: 'peach',
     },
     {
       id: 'hewan',
       title: 'Hewan',
       desc: 'Ekspresi unik dan detail lucu para satwa.',
-      image: '/images/focus-hewan.jpg',
+      image: asset('images/focus-hewan.jpg'),
       tone: 'sage',
     },
     {
       id: 'olahraga',
       title: 'Olahraga',
       desc: 'Aksi cepat dan semangat di tengah lapangan.',
-      image: '/images/focus-olahraga.jpg',
+      image: asset('images/focus-olahraga.jpg'),
       tone: 'terracotta',
     },
   ],
@@ -136,7 +138,7 @@ export const PORTFOLIO_DATA = {
       title: 'Angkat Toga Bareng',
       category: 'wisuda',
       categoryLabel: 'Wisuda',
-      image: '/images/wisuda/wisuda-s3-3.jpg',
+      image: asset('images/wisuda/wisuda-s3-3.jpg'),
       tone: 'butter',
     },
     {
@@ -144,7 +146,7 @@ export const PORTFOLIO_DATA = {
       title: 'Jalan Santai di Kampus',
       category: 'wisuda',
       categoryLabel: 'Wisuda',
-      image: '/images/wisuda/wisuda-s2-2.jpg',
+      image: asset('images/wisuda/wisuda-s2-2.jpg'),
       tone: 'peach',
     },
     {
@@ -152,7 +154,7 @@ export const PORTFOLIO_DATA = {
       title: 'Ceria Bareng Keluarga',
       category: 'wisuda',
       categoryLabel: 'Wisuda',
-      image: '/images/wisuda/wisuda-s1-3.jpg',
+      image: asset('images/wisuda/wisuda-s1-3.jpg'),
       tone: 'sage',
     },
     {
@@ -160,7 +162,7 @@ export const PORTFOLIO_DATA = {
       title: 'Rame-Rame di Lapangan',
       category: 'wisuda',
       categoryLabel: 'Wisuda',
-      image: '/images/wisuda/wisuda-s2-4.jpg',
+      image: asset('images/wisuda/wisuda-s2-4.jpg'),
       tone: 'butter',
     },
     {
@@ -168,7 +170,7 @@ export const PORTFOLIO_DATA = {
       title: 'Potret Wisuda Klasik',
       category: 'wisuda',
       categoryLabel: 'Wisuda',
-      image: '/images/wisuda/wisuda-s1-1.jpg',
+      image: asset('images/wisuda/wisuda-s1-1.jpg'),
       tone: 'peach',
     },
     {
@@ -176,7 +178,7 @@ export const PORTFOLIO_DATA = {
       title: 'Foto Grup di Tangga',
       category: 'wisuda',
       categoryLabel: 'Wisuda',
-      image: '/images/wisuda/wisuda-s3-1.jpg',
+      image: asset('images/wisuda/wisuda-s3-1.jpg'),
       tone: 'sage',
     },
     {
@@ -184,7 +186,7 @@ export const PORTFOLIO_DATA = {
       title: 'Sudut Jalan Siang',
       category: 'jalanan',
       categoryLabel: 'Jalanan',
-      image: '/images/focus-jalanan.jpg',
+      image: asset('images/focus-jalanan.jpg'),
       tone: 'peach',
     },
     {
@@ -192,7 +194,7 @@ export const PORTFOLIO_DATA = {
       title: 'Lampu Kota Malam',
       category: 'jalanan',
       categoryLabel: 'Jalanan',
-      image: '/images/gallery-jalanan-1.jpg',
+      image: asset('images/gallery-jalanan-1.jpg'),
       tone: 'terracotta',
     },
     {
@@ -200,7 +202,7 @@ export const PORTFOLIO_DATA = {
       title: 'Kereta Pagi',
       category: 'jalanan',
       categoryLabel: 'Jalanan',
-      image: '/images/gallery-jalanan-2.jpg',
+      image: asset('images/gallery-jalanan-2.jpg'),
       tone: 'butter',
     },
     {
@@ -208,7 +210,7 @@ export const PORTFOLIO_DATA = {
       title: 'Tatapan Burung Hantu',
       category: 'hewan',
       categoryLabel: 'Hewan',
-      image: '/images/focus-hewan.jpg',
+      image: asset('images/focus-hewan.jpg'),
       tone: 'sage',
     },
     {
@@ -216,7 +218,7 @@ export const PORTFOLIO_DATA = {
       title: 'Bulu Merak Mekar',
       category: 'hewan',
       categoryLabel: 'Hewan',
-      image: '/images/gallery-hewan-2.jpg',
+      image: asset('images/gallery-hewan-2.jpg'),
       tone: 'butter',
     },
     {
@@ -224,7 +226,7 @@ export const PORTFOLIO_DATA = {
       title: 'Lari di Lintasan',
       category: 'olahraga',
       categoryLabel: 'Olahraga',
-      image: '/images/focus-olahraga.jpg',
+      image: asset('images/focus-olahraga.jpg'),
       tone: 'terracotta',
     },
     {
@@ -232,7 +234,7 @@ export const PORTFOLIO_DATA = {
       title: 'Seru di Garis Finis',
       category: 'olahraga',
       categoryLabel: 'Olahraga',
-      image: '/images/gallery-olahraga-2.jpg',
+      image: asset('images/gallery-olahraga-2.jpg'),
       tone: 'peach',
     },
   ],
