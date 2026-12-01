@@ -1,19 +1,22 @@
 import { useState, useEffect, useCallback } from 'react';
 import { MotionConfig, AnimatePresence, motion } from 'framer-motion';
-import { CheckCircle2, MessageCircle } from 'lucide-react';
+import { CheckCircle2, MessageCircle, X } from 'lucide-react';
 import Navbar from './components/Navbar';
 import HeroSection from './components/HeroSection';
-import KaryaSection from './components/KaryaSection';
-import HargaSection from './components/HargaSection';
-import KontakSection from './components/KontakSection';
+import SeriesSection from './components/SeriesSection';
+import CraftSection from './components/CraftSection';
+import PriceListPdfSection from './components/PriceListPdfSection';
+import BookingContactSection from './components/BookingContactSection';
+import PortfolioImage from './components/PortfolioImage';
 import { CategoryMarquee, ShutterFlashOverlay } from './components/Decorations';
 import { PORTFOLIO_DATA, createWhatsAppLink } from './data/portfolioData';
 
 export default function App() {
   const [activeSection, setActiveSection] = useState('profil');
-  const [activeCategory, setActiveCategory] = useState('semua');
+  const [selectedPackage, setSelectedPackage] = useState(null);
   const [toastMessage, setToastMessage] = useState(null);
   const [shutterFlashKey, setShutterFlashKey] = useState(0);
+  const [craftLightbox, setCraftLightbox] = useState(null);
 
   const triggerShutterFlash = useCallback(() => {
     setShutterFlashKey((prev) => prev + 1);
@@ -21,9 +24,29 @@ export default function App() {
 
   const handleNavigate = useCallback((sectionId, categoryId) => {
     if (categoryId) {
-      setActiveCategory(categoryId);
+      const targetSeries = categoryId === 'wisuda' ? 'seri-01' : 'seri-04';
+      document.getElementById(targetSeries)?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      });
+      return;
     }
     document.getElementById(sectionId)?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start',
+    });
+  }, []);
+
+  const handleJumpSeries = useCallback((seriesIndex) => {
+    document.getElementById(`seri-${seriesIndex}`)?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start',
+    });
+  }, []);
+
+  const handleSelectPackage = useCallback((pkgLabel) => {
+    setSelectedPackage(pkgLabel);
+    document.getElementById('kontak')?.scrollIntoView({
       behavior: 'smooth',
       block: 'start',
     });
@@ -63,9 +86,22 @@ export default function App() {
     return () => clearTimeout(timer);
   }, [toastMessage]);
 
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setCraftLightbox(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
   return (
     <MotionConfig reducedMotion="user">
       <div className="relative min-h-screen bg-cream text-espresso">
+        <div
+          aria-hidden="true"
+          className="warm-grain pointer-events-none fixed inset-0 z-40 opacity-65"
+        />
+
         <ShutterFlashOverlay flashKey={shutterFlashKey} />
 
         <a
@@ -83,14 +119,68 @@ export default function App() {
             onShutterSnap={triggerShutterFlash}
           />
           <CategoryMarquee />
-          <KaryaSection
-            activeCategory={activeCategory}
-            onChangeCategory={setActiveCategory}
-            onShutterSnap={triggerShutterFlash}
+          <SeriesSection onShutterSnap={triggerShutterFlash} />
+          <CraftSection
+            onJumpSeries={handleJumpSeries}
+            onOpenLightbox={(photo) => {
+              triggerShutterFlash();
+              setCraftLightbox(photo);
+            }}
           />
-          <HargaSection />
-          <KontakSection onCopySuccess={setToastMessage} />
+          <PriceListPdfSection onSelectPackage={handleSelectPackage} />
+          <BookingContactSection
+            preselectedPackage={selectedPackage}
+            onCopySuccess={setToastMessage}
+          />
         </main>
+
+        {/* Craft Feature Lightbox */}
+        <AnimatePresence>
+          {craftLightbox && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setCraftLightbox(null)}
+              className="fixed inset-0 z-50 flex items-center justify-center bg-espresso/70 p-4 backdrop-blur-sm"
+              role="dialog"
+              aria-modal="true"
+              aria-label={craftLightbox.alt}
+            >
+              <motion.div
+                initial={{ opacity: 0, scale: 0.93, y: 12 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.94 }}
+                transition={{ type: 'spring', stiffness: 320, damping: 24 }}
+                onClick={(e) => e.stopPropagation()}
+                className="relative w-full max-w-2xl rounded-2xl bg-paper p-4 pb-5 shadow-polaroid"
+              >
+                <button
+                  type="button"
+                  onClick={() => setCraftLightbox(null)}
+                  aria-label="Tutup tampilan foto"
+                  className="absolute right-4 top-4 z-20 flex h-9 w-9 items-center justify-center rounded-full bg-butter text-espresso shadow-sm transition hover:bg-terracotta hover:text-paper"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+                <div className="overflow-hidden rounded-xl bg-sand">
+                  <PortfolioImage
+                    src={craftLightbox.src}
+                    alt={craftLightbox.alt}
+                    label={craftLightbox.tag}
+                    meta={craftLightbox.note}
+                    tone={craftLightbox.tone}
+                    className="max-h-[70vh] w-full"
+                    imgClassName="object-contain bg-sand"
+                  />
+                </div>
+                <p className="mt-3 px-1 font-hand text-2xl font-semibold text-espresso">
+                  {craftLightbox.note}
+                </p>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* Bouncy Floating WA Button */}
         <motion.a
@@ -111,7 +201,7 @@ export default function App() {
           <span className="hidden sm:inline">Chat WA</span>
         </motion.a>
 
-        {/* Copy Notification Toast ("Tersalin") */}
+        {/* Copy Toast ("Tersalin") */}
         <AnimatePresence>
           {toastMessage && (
             <motion.div

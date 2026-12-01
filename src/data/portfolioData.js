@@ -1,9 +1,7 @@
 /**
- * Data utama portofolio Analog.Ijat — Zahrizzat Rahimi.
- *
- * Cara edit cepat:
- * - Ganti email di `contact.email` lalu ubah `isEmailPlaceholder: false`.
- * - Tambah atau ganti foto di folder `public/images/`. Jika belum ada, fallback otomatis tampil rapi.
+ * Pusat data portofolio Analog.Ijat — Zahrizzat Rahimi.
+ * Path gambar & PDF menggunakan `asset(...)` agar selalu tampil sempurna
+ * di lokal (`/`), GitHub Pages (`/Porto_Foto_Ijat/`), maupun Vercel/Netlify.
  */
 
 const asset = (path) => `${import.meta.env.BASE_URL}${path.replace(/^\/+/, '')}`;
@@ -15,6 +13,8 @@ export const PORTFOLIO_DATA = {
     photographerName: 'Zahrizzat Rahimi',
     headlineWords: ['Halo,', 'saya', 'Ijat', '—', 'Analog.Ijat'],
     bio: 'Suka motret momen-momen seru—mulai dari wisuda, jalanan, hewan, sampai olahraga. Buat saya, setiap jepretan punya ceritanya sendiri.',
+    craftFeatureImage: asset('images/wisuda/wisuda-s3-3.jpg'),
+    craftFeatureAlt: 'Empat sahabat wisuda mengangkat topi toga bersama dengan ceria',
   },
 
   navLinks: [
@@ -45,7 +45,7 @@ export const PORTFOLIO_DATA = {
     linktreeUrl: 'https://linktr.ee/Analog.Ijat',
   },
 
-  // Kartu polaroid interaktif di halaman Profil (klik untuk ganti foto & gaya!)
+  // Kartu polaroid interaktif di halaman Profil (klik untuk ganti foto & efek!)
   heroPolaroids: [
     {
       id: 'ijat-profil',
@@ -93,160 +93,220 @@ export const PORTFOLIO_DATA = {
     },
   ],
 
-  categories: [
-    { id: 'semua', label: 'Semua', tone: 'butter' },
-    { id: 'wisuda', label: 'Wisuda', tone: 'butter' },
-    { id: 'jalanan', label: 'Jalanan', tone: 'peach' },
-    { id: 'hewan', label: 'Hewan', tone: 'sage' },
-    { id: 'olahraga', label: 'Olahraga', tone: 'terracotta' },
+  // 4 Seri Horizontal khas Odette Ferro (fokus utama Wisuda + Jalanan, Hewan, Olahraga)
+  series: [
+    {
+      index: '01',
+      title: 'Wisuda & Keluarga',
+      subtitle: 'Potret solo dan tawa hangat bareng keluarga',
+      badge: 'Seri Wisuda 01',
+      tone: 'butter',
+      summary:
+        'Dari potret rapi sebelum acara sampai foto santai bareng orang tua di tangga dan spot klasik.',
+      prints: [
+        {
+          src: asset('images/wisuda/wisuda-s1-1.jpg'),
+          alt: 'Potret wisuda solo di depan gedung putih klasik',
+          note: 'Potret solo pagi · cahaya natural',
+          tag: 'Wisuda Solo',
+        },
+        {
+          src: asset('images/wisuda/wisuda-s1-2.jpg'),
+          alt: 'Foto keluarga wisuda bergaya seru di kawasan heritage',
+          note: 'Gaya seru bareng keluarga',
+          tag: 'Wisuda Keluarga',
+        },
+        {
+          src: asset('images/wisuda/wisuda-s1-3.jpg'),
+          alt: 'Keluarga wisuda duduk ceria di tangga',
+          note: 'Duduk santai di tangga',
+          tag: 'Candid Keluarga',
+        },
+        {
+          src: asset('images/wisuda/wisuda-s1-4.jpg'),
+          alt: 'Keluarga bergandengan tangan berjalan di bawah sinar matahari',
+          note: 'Jalan bareng kena sinar pagi',
+          tag: 'Outdoor',
+        },
+        {
+          src: asset('images/wisuda/wisuda-s1-5.jpg'),
+          alt: 'Momen akrab keluarga saat sesi foto wisuda',
+          note: 'Tawa lepas di luar ruangan',
+          tag: 'Wisuda',
+        },
+      ],
+    },
+    {
+      index: '02',
+      title: 'Selebrasi di Kampus',
+      subtitle: 'Momen bebas, rame-rame, dan candid setelah prosesi',
+      badge: 'Seri Wisuda 02',
+      tone: 'peach',
+      summary:
+        'Begitu prosesi selesai, waktunya lepas toga, ketawa rame-rame di lapangan, dan jalan santai keliling kampus.',
+      prints: [
+        {
+          src: asset('images/wisuda/wisuda-s2-2.jpg'),
+          alt: 'Wisudawati berjalan santai menyibakkan toga di koridor kampus',
+          note: 'Langkah santai habis prosesi',
+          tag: 'Wisuda Kampus',
+        },
+        {
+          src: asset('images/wisuda/wisuda-s2-4.jpg'),
+          alt: 'Foto grup keluarga besar dan teman merayakan wisuda',
+          note: 'Rame-rame di lapangan kampus!',
+          tag: 'Grup & Keluarga',
+        },
+        {
+          src: asset('images/wisuda/wisuda-s2-5.jpg'),
+          alt: 'Keluarga wisuda berpose lucu mengintip dari balik pohon',
+          note: 'Pose lucu ngintip di balik pohon',
+          tag: 'Pose Seru',
+        },
+        {
+          src: asset('images/wisuda/wisuda-s2-1.jpg'),
+          alt: 'Potret formal hangat wisudawati bersama keluarga di depan gedung',
+          note: 'Foto rapi di depan gedung',
+          tag: 'Formal',
+        },
+        {
+          src: asset('images/wisuda/wisuda-s2-3.jpg'),
+          alt: 'Potret wisuda dengan buket bunga dan senyum cerah',
+          note: 'Buket bunga & senyum lega',
+          tag: 'Wisuda',
+        },
+      ],
+    },
+    {
+      index: '03',
+      title: 'Seru Bareng Sahabat',
+      subtitle: 'Golden hour sore, tangga kampus, dan angkat toga',
+      badge: 'Seri Wisuda 03',
+      tone: 'sage',
+      summary:
+        'Foto bareng teman seperjuangan paling asyik pas cahaya sore mulai hangat—dari pose kompak sampai angkat topi toga.',
+      prints: [
+        {
+          src: asset('images/wisuda/wisuda-s3-3.jpg'),
+          alt: 'Empat sahabat wisuda mengangkat topi toga tinggi-tinggi',
+          note: 'Angkat topi bareng! · golden hour',
+          tag: 'Wisuda Sahabat',
+        },
+        {
+          src: asset('images/wisuda/wisuda-s3-1.jpg'),
+          alt: 'Empat sahabat wisuda berpose kompak di tangga kampus',
+          note: 'Kompak di tangga kampus',
+          tag: 'Foto Grup',
+        },
+        {
+          src: asset('images/wisuda/wisuda-s3-2.jpg'),
+          alt: 'Momen tawa sahabat saat sesi foto wisuda',
+          note: 'Ketawa bareng habis lulus',
+          tag: 'Candid',
+        },
+        {
+          src: asset('images/wisuda/wisuda-s3-4.jpg'),
+          alt: 'Potret sore hari sesi wisuda yang hangat',
+          note: 'Cahaya sore yang hangat',
+          tag: 'Golden Hour',
+        },
+        {
+          src: asset('images/gallery-wisuda-2.jpg'),
+          alt: 'Wisudawati berjalan di lorong kampus',
+          note: 'Jalan santai di lorong kampus',
+          tag: 'Wisuda',
+        },
+      ],
+    },
+    {
+      index: '04',
+      title: 'Jalanan, Hewan & Olahraga',
+      subtitle: 'Jepretan seru di luar sesi wisuda',
+      badge: 'Eksplorasi Foto',
+      tone: 'terracotta',
+      summary:
+        'Selain wisuda, saya juga suka keliling motret sudut jalanan kota, ekspresi lucu hewan, dan aksi cepat di lapangan olahraga.',
+      prints: [
+        {
+          src: asset('images/focus-jalanan.jpg'),
+          alt: 'Fotografi jalanan dari atas melihat skuter merah',
+          note: 'Jalanan · sudut kota siang hari',
+          tag: 'Jalanan',
+        },
+        {
+          src: asset('images/focus-hewan.jpg'),
+          alt: 'Potret dekat burung hantu',
+          note: 'Hewan · tatapan burung hantu',
+          tag: 'Hewan',
+        },
+        {
+          src: asset('images/focus-olahraga.jpg'),
+          alt: 'Pelari di lintasan stadion malam',
+          note: 'Olahraga · lari di lintasan',
+          tag: 'Olahraga',
+        },
+        {
+          src: asset('images/gallery-jalanan-1.jpg'),
+          alt: 'Jejak lampu jalanan malam hari',
+          note: 'Jalanan · main slow shutter malam',
+          tag: 'Jalanan',
+        },
+        {
+          src: asset('images/gallery-hewan-2.jpg'),
+          alt: 'Bulu merak mekar penuh',
+          note: 'Hewan · bulu merak mekar',
+          tag: 'Hewan',
+        },
+        {
+          src: asset('images/gallery-olahraga-2.jpg'),
+          alt: 'Peserta lari tersenyum ceria',
+          note: 'Olahraga · seru di garis finis',
+          tag: 'Olahraga',
+        },
+      ],
+    },
   ],
 
   focusCards: [
-    {
-      id: 'wisuda',
-      title: 'Wisuda',
-      desc: 'Potret solo, keluarga, sampai seru-seruan bareng teman.',
-      image: asset('images/wisuda/wisuda-s3-3.jpg'),
-      tone: 'butter',
-    },
-    {
-      id: 'jalanan',
-      title: 'Jalanan',
-      desc: 'Momen spontan di sudut kota dan cahaya sore.',
-      image: asset('images/focus-jalanan.jpg'),
-      tone: 'peach',
-    },
-    {
-      id: 'hewan',
-      title: 'Hewan',
-      desc: 'Ekspresi unik dan detail lucu para satwa.',
-      image: asset('images/focus-hewan.jpg'),
-      tone: 'sage',
-    },
-    {
-      id: 'olahraga',
-      title: 'Olahraga',
-      desc: 'Aksi cepat dan semangat di tengah lapangan.',
-      image: asset('images/focus-olahraga.jpg'),
-      tone: 'terracotta',
-    },
+    { id: 'wisuda', title: 'Wisuda', badge: 'Fokus Utama', tone: 'butter', targetSeries: '01' },
+    { id: 'jalanan', title: 'Jalanan', badge: 'Candid Kota', tone: 'peach', targetSeries: '04' },
+    { id: 'hewan', title: 'Hewan', badge: 'Satwa Unik', tone: 'sage', targetSeries: '04' },
+    { id: 'olahraga', title: 'Olahraga', badge: 'Aksi Cepat', tone: 'terracotta', targetSeries: '04' },
   ],
 
-  galleryItems: [
+  craftSteps: [
     {
-      id: 'w-1',
-      title: 'Angkat Toga Bareng',
-      category: 'wisuda',
-      categoryLabel: 'Wisuda',
-      image: asset('images/wisuda/wisuda-s3-3.jpg'),
-      tone: 'butter',
+      numeral: 'I',
+      title: 'Tentukan Jam & Spot',
+      desc: 'Sebelum hari H, kita obrolin dulu jam wisuda dan spot kampus biar pas motret nggak buru-buru.',
     },
     {
-      id: 'w-2',
-      title: 'Jalan Santai di Kampus',
-      category: 'wisuda',
-      categoryLabel: 'Wisuda',
-      image: asset('images/wisuda/wisuda-s2-2.jpg'),
-      tone: 'peach',
+      numeral: 'II',
+      title: 'Dibantu Arahin Pose',
+      desc: 'Nggak perlu bingung gaya—saya bantu arahin dari foto rapi bareng orang tua sampai pose seru bareng teman.',
     },
     {
-      id: 'w-3',
-      title: 'Ceria Bareng Keluarga',
-      category: 'wisuda',
-      categoryLabel: 'Wisuda',
-      image: asset('images/wisuda/wisuda-s1-3.jpg'),
-      tone: 'sage',
+      numeral: 'III',
+      title: 'Edit Warna Hangat',
+      desc: 'Foto terpilih langsung diedit warna biar cerah, hangat, dan enak dilihat kapan pun dibuka lagi.',
     },
     {
-      id: 'w-4',
-      title: 'Rame-Rame di Lapangan',
-      category: 'wisuda',
-      categoryLabel: 'Wisuda',
-      image: asset('images/wisuda/wisuda-s2-4.jpg'),
-      tone: 'butter',
-    },
-    {
-      id: 'w-5',
-      title: 'Potret Wisuda Klasik',
-      category: 'wisuda',
-      categoryLabel: 'Wisuda',
-      image: asset('images/wisuda/wisuda-s1-1.jpg'),
-      tone: 'peach',
-    },
-    {
-      id: 'w-6',
-      title: 'Foto Grup di Tangga',
-      category: 'wisuda',
-      categoryLabel: 'Wisuda',
-      image: asset('images/wisuda/wisuda-s3-1.jpg'),
-      tone: 'sage',
-    },
-    {
-      id: 'j-1',
-      title: 'Sudut Jalan Siang',
-      category: 'jalanan',
-      categoryLabel: 'Jalanan',
-      image: asset('images/focus-jalanan.jpg'),
-      tone: 'peach',
-    },
-    {
-      id: 'j-2',
-      title: 'Lampu Kota Malam',
-      category: 'jalanan',
-      categoryLabel: 'Jalanan',
-      image: asset('images/gallery-jalanan-1.jpg'),
-      tone: 'terracotta',
-    },
-    {
-      id: 'j-3',
-      title: 'Kereta Pagi',
-      category: 'jalanan',
-      categoryLabel: 'Jalanan',
-      image: asset('images/gallery-jalanan-2.jpg'),
-      tone: 'butter',
-    },
-    {
-      id: 'h-1',
-      title: 'Tatapan Burung Hantu',
-      category: 'hewan',
-      categoryLabel: 'Hewan',
-      image: asset('images/focus-hewan.jpg'),
-      tone: 'sage',
-    },
-    {
-      id: 'h-2',
-      title: 'Bulu Merak Mekar',
-      category: 'hewan',
-      categoryLabel: 'Hewan',
-      image: asset('images/gallery-hewan-2.jpg'),
-      tone: 'butter',
-    },
-    {
-      id: 'o-1',
-      title: 'Lari di Lintasan',
-      category: 'olahraga',
-      categoryLabel: 'Olahraga',
-      image: asset('images/focus-olahraga.jpg'),
-      tone: 'terracotta',
-    },
-    {
-      id: 'o-2',
-      title: 'Seru di Garis Finis',
-      category: 'olahraga',
-      categoryLabel: 'Olahraga',
-      image: asset('images/gallery-olahraga-2.jpg'),
-      tone: 'peach',
+      numeral: 'IV',
+      title: 'File Siap Unduh',
+      desc: 'Semua foto beresolusi tinggi dikirim rapi, tinggal simpan, cetak, atau upload.',
     },
   ],
 
   pricelist: [
     {
       id: 'pagi',
+      code: '01 · PAGI',
       name: 'Sesi Pagi Sebelum Wisuda',
       price: '200K',
       badge: 'Ringkas',
       featured: false,
       tone: 'butter',
+      image: asset('images/wisuda/wisuda-s1-1.jpg'),
       points: [
         'Foto solo, keluarga, atau teman sebelum prosesi',
         'Dibantu arahin pose biar tetap santai',
@@ -257,11 +317,13 @@ export const PORTFOLIO_DATA = {
     },
     {
       id: 'pagi-siang',
+      code: '02 · FAVORIT',
       name: 'Pagi - Siang Setelah Wisuda',
       price: '350K',
       badge: 'Favorit',
       featured: true,
       tone: 'peach',
+      image: asset('images/wisuda/wisuda-s3-3.jpg'),
       points: [
         'Dari pagi sampai siang setelah prosesi selesai',
         'Bebas eksplor beberapa spot di kampus',
@@ -272,11 +334,13 @@ export const PORTFOLIO_DATA = {
     },
     {
       id: 'fullday',
+      code: '03 · FULLDAY',
       name: 'FullDay',
       price: '500K',
       badge: 'Seharian',
       featured: false,
       tone: 'sage',
+      image: asset('images/wisuda/wisuda-s2-4.jpg'),
       points: [
         'Ikut dokumentasi seharian tanpa buru-buru',
         'Bisa pindah-pindah spot di luar kampus juga',
