@@ -1,72 +1,53 @@
-import { useState, useRef } from 'react';
-import {
-  motion,
-  AnimatePresence,
-  useMotionValue,
-  useSpring,
-  useTransform,
-} from 'framer-motion';
-import {
-  Camera,
-  Sparkles,
-  Zap,
-  MessageCircle,
-  ArrowDown,
-  RefreshCw,
-} from 'lucide-react';
+import { useRef } from 'react';
+import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
+import { Camera, Sparkles, MessageCircle, ArrowDown } from 'lucide-react';
 import { PORTFOLIO_DATA, createWhatsAppLink } from '../data/portfolioData';
 import PortfolioImage from './PortfolioImage';
+import {
+  DragSelectReveal,
+  GraduationCapSvg,
+  DiplomaScrollSvg,
+  RetroCameraSvg,
+  FilmStripSvg,
+  SparkleDoodle,
+  StarburstDoodle,
+} from './Decorations';
 
-const wordVariants = {
-  hidden: { opacity: 0, y: 24, rotate: -2 },
-  visible: (i) => ({
+const smoothReveal = {
+  hidden: { opacity: 0, y: 24, scale: 0.97 },
+  visible: (delay = 0) => ({
     opacity: 1,
     y: 0,
-    rotate: 0,
+    scale: 1,
     transition: {
-      type: 'spring',
-      stiffness: 320,
-      damping: 18,
-      delay: 0.08 + i * 0.08,
+      duration: 0.7,
+      delay,
+      ease: [0.22, 1, 0.36, 1],
     },
   }),
 };
 
-const TONE_PILLS = {
-  butter: 'bg-butter text-espresso',
-  peach: 'bg-peach-soft text-espresso',
-  sage: 'bg-sage-soft text-espresso',
-  terracotta: 'bg-[#FBE2DA] text-espresso',
-};
-
-export default function HeroSection({ onNavigate, onShutterSnap }) {
+export default function HeroSection({ onNavigate }) {
   const sectionRef = useRef(null);
-  const polaroids = PORTFOLIO_DATA.heroPolaroids;
+  const { portrait, action, creative } = PORTFOLIO_DATA.heroPhotos;
 
-  const [activeIdx, setActiveIdx] = useState(0);
-  const [cardFlash, setCardFlash] = useState(false);
-  const [snapCount, setSnapCount] = useState(0);
-
-  // Mouse parallax motion values for floating analog stickers & doodles
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
-  const smoothX = useSpring(mouseX, { stiffness: 120, damping: 18 });
-  const smoothY = useSpring(mouseY, { stiffness: 120, damping: 18 });
+  const smoothX = useSpring(mouseX, { stiffness: 90, damping: 20 });
+  const smoothY = useSpring(mouseY, { stiffness: 90, damping: 20 });
 
-  const stickerAX = useTransform(smoothX, [-1, 1], [-16, 16]);
-  const stickerAY = useTransform(smoothY, [-1, 1], [-12, 12]);
-  const stickerBX = useTransform(smoothX, [-1, 1], [18, -18]);
-  const stickerBY = useTransform(smoothY, [-1, 1], [14, -14]);
-  const stickerCX = useTransform(smoothX, [-1, 1], [-12, 12]);
-  const stickerCY = useTransform(smoothY, [-1, 1], [16, -16]);
+  const capAX = useTransform(smoothX, [-1, 1], [-16, 16]);
+  const capAY = useTransform(smoothY, [-1, 1], [-12, 12]);
+  const capBX = useTransform(smoothX, [-1, 1], [18, -18]);
+  const capBY = useTransform(smoothY, [-1, 1], [14, -14]);
+  const photoDriftX = useTransform(smoothX, [-1, 1], [-5, 5]);
+  const photoDriftY = useTransform(smoothY, [-1, 1], [-4, 4]);
 
   const handleMouseMove = (e) => {
     if (!sectionRef.current) return;
     const rect = sectionRef.current.getBoundingClientRect();
-    const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-    const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
-    mouseX.set(nx);
-    mouseY.set(ny);
+    mouseX.set(((e.clientX - rect.left) / rect.width) * 2 - 1);
+    mouseY.set(((e.clientY - rect.top) / rect.height) * 2 - 1);
   };
 
   const handleMouseLeave = () => {
@@ -74,174 +55,164 @@ export default function HeroSection({ onNavigate, onShutterSnap }) {
     mouseY.set(0);
   };
 
-  const triggerSnap = (targetIdx) => {
-    setCardFlash(true);
-    setSnapCount((c) => c + 1);
-    setActiveIdx((prev) =>
-      typeof targetIdx === 'number' ? targetIdx : (prev + 1) % polaroids.length
-    );
-    if (onShutterSnap) onShutterSnap();
-    setTimeout(() => setCardFlash(false), 260);
-  };
-
-  const currentCard = polaroids[activeIdx];
-  const nextCard = polaroids[(activeIdx + 1) % polaroids.length];
-  const backCard = polaroids[(activeIdx + 2) % polaroids.length];
-
   return (
     <section
       id="profil"
       ref={sectionRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="relative overflow-hidden bg-gradient-to-br from-cream via-[#FFFBF2] to-sand/85 pb-16 pt-28 sm:pb-24 sm:pt-36"
+      className="relative flex min-h-[100svh] flex-col justify-center overflow-hidden bg-gradient-to-br from-cream via-[#FFFBF2] to-sand/80 pb-14 pt-24 sm:pb-16 sm:pt-28"
     >
-      {/* Warm sunlit pastel background glow */}
+      {/* Grid editorial halus */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-30"
+        style={{
+          backgroundImage:
+            'linear-gradient(to right, rgba(35,31,32,0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(35,31,32,0.04) 1px, transparent 1px)',
+          backgroundSize: '64px 64px',
+        }}
+      />
+
+      {/* Pendar cahaya pastel lembut */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -left-24 top-16 h-80 w-80 rounded-full bg-butter/50 blur-3xl"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -right-20 bottom-10 h-96 w-96 rounded-full bg-peach/30 blur-3xl"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-1/3 h-64 w-64 -translate-x-1/2 rounded-full bg-sage/20 blur-3xl"
+        className="pointer-events-none absolute -right-24 bottom-8 h-96 w-96 rounded-full bg-peach/25 blur-3xl"
       />
 
-      {/* Interactive Mouse-Parallax Floating Doodles */}
+      {/* Elemen Dekoratif Ramai & Beranimasi di Profil */}
       <motion.div
-        style={{ x: stickerAX, y: stickerAY }}
+        style={{ x: capAX, y: capAY }}
         aria-hidden="true"
-        className="pointer-events-none absolute left-6 top-28 hidden select-none lg:block"
+        className="pointer-events-none absolute left-[3%] top-[20%] z-20 hidden select-none xl:block"
       >
         <motion.div
-          animate={{ rotate: [0, 12, -8, 0], y: [0, -8, 0] }}
-          transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
-          className="flex h-12 w-12 items-center justify-center rounded-2xl border-2 border-espresso/20 bg-butter text-terracotta shadow-soft"
+          animate={{ y: [14, -22, 14], rotate: [-14, 16, -14] }}
+          transition={{ duration: 4.8, repeat: Infinity, ease: 'easeInOut' }}
         >
-          <Sparkles className="h-5 w-5" />
+          <GraduationCapSvg className="h-14 w-14 drop-shadow-sm" />
         </motion.div>
       </motion.div>
 
       <motion.div
-        style={{ x: stickerBX, y: stickerBY }}
+        style={{ x: capBX, y: capBY }}
         aria-hidden="true"
-        className="pointer-events-none absolute right-8 top-28 hidden select-none lg:block"
+        className="pointer-events-none absolute right-[3%] top-[18%] z-20 hidden select-none xl:block"
       >
         <motion.div
-          animate={{ rotate: [0, -14, 10, 0], y: [0, 9, 0] }}
-          transition={{ duration: 5.2, repeat: Infinity, ease: 'easeInOut' }}
-          className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-espresso/20 bg-sage-soft text-espresso shadow-soft"
+          animate={{ y: [18, -26, 18], rotate: [14, -18, 14] }}
+          transition={{ duration: 4.4, repeat: Infinity, ease: 'easeInOut', delay: 0.7 }}
         >
-          <Zap className="h-5 w-5 text-terracotta" />
+          <DiplomaScrollSvg className="h-14 w-14 drop-shadow-sm" />
         </motion.div>
       </motion.div>
 
-      <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10">
-          {/* Left Column: Playful Profile Intro */}
-          <div className="lg:col-span-6">
-            {/* Interactive Name / Camera Sticker Row */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9, y: 12 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              transition={{ type: 'spring', stiffness: 320, damping: 18 }}
-              className="mb-5 flex flex-wrap items-center gap-2.5"
-            >
+      <motion.div
+        style={{ x: capBX, y: capAY }}
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-12 left-[4%] z-20 hidden select-none xl:block"
+      >
+        <motion.div
+          animate={{ y: [0, -14, 0], rotate: [-8, 10, -8] }}
+          transition={{ duration: 5.2, repeat: Infinity, ease: 'easeInOut', delay: 0.4 }}
+        >
+          <FilmStripSvg className="h-10 w-16 opacity-90 drop-shadow-sm" />
+        </motion.div>
+      </motion.div>
+
+      <motion.div
+        style={{ x: capAX, y: capBY }}
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-14 right-[4%] z-20 hidden select-none xl:block"
+      >
+        <motion.div
+          animate={{ y: [0, -16, 0], rotate: [8, -10, 8] }}
+          transition={{ duration: 4.9, repeat: Infinity, ease: 'easeInOut', delay: 1.1 }}
+        >
+          <RetroCameraSvg className="h-12 w-14 drop-shadow-sm" />
+        </motion.div>
+      </motion.div>
+
+      <div className="relative z-10 mx-auto w-full max-w-[1400px] px-5 sm:px-8 lg:px-14">
+        {/* Header Bar Editorial Rapi */}
+        <motion.div
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+          className="mb-8 flex flex-wrap items-center justify-between gap-3 border-b border-espresso/15 pb-4 lg:mb-10"
+        >
+          <span className="inline-flex items-center gap-2 rounded-full bg-butter px-3.5 py-1 font-sans text-xs font-extrabold text-espresso">
+            <Camera className="h-3.5 w-3.5 text-terracotta" aria-hidden="true" />
+            <span>PORTOFOLIO WISUDA</span>
+          </span>
+          <span className="font-sans text-xs font-bold text-cocoa">
+            {PORTFOLIO_DATA.brand.photoLabel}
+          </span>
+        </motion.div>
+
+        {/* Layout Full-Viewport 2 Kolom Seimbang (5 col kiri + 7 col foto kanan) */}
+        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+          {/* Kolom Kiri: Intro Bersih & Skala Lebih Besar */}
+          <div className="relative lg:col-span-5">
+            <SparkleDoodle className="pointer-events-none absolute -top-5 right-6 h-7 w-7 text-terracotta/80" />
+
+            <h1 className="font-display text-4xl font-bold leading-[1.12] text-espresso sm:text-5xl lg:text-[4.15rem]">
               <motion.span
-                whileHover={{ scale: 1.08, rotate: -4 }}
-                transition={{ type: 'spring', stiffness: 380, damping: 15 }}
-                className="inline-flex cursor-default items-center gap-2 rounded-full border-2 border-espresso/20 bg-butter px-4 py-1.5 font-sans text-xs font-bold text-espresso shadow-sm"
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+                className="block"
               >
-                <Camera className="h-3.5 w-3.5 text-terracotta" aria-hidden="true" />
-                <span>{PORTFOLIO_DATA.brand.photographerName}</span>
+                Halo, saya Ijat
               </motion.span>
-
-              <motion.button
-                type="button"
-                whileHover={{ scale: 1.08, rotate: 4 }}
-                whileTap={{ scale: 0.92 }}
-                onClick={() => triggerSnap()}
-                className="inline-flex items-center gap-1.5 rounded-full border-2 border-espresso/15 bg-peach-soft px-3.5 py-1.5 font-sans text-xs font-bold text-espresso shadow-sm transition hover:bg-butter"
-              >
-                <Zap className="h-3.5 w-3.5 text-terracotta" aria-hidden="true" />
-                <span>Cekrek!</span>
-              </motion.button>
-            </motion.div>
-
-            {/* Word-by-Word Spring Headline */}
-            <h1 className="flex flex-wrap gap-x-3 gap-y-1 font-display text-4xl font-bold leading-[1.14] text-espresso sm:text-5xl lg:text-[3.4rem]">
-              {PORTFOLIO_DATA.brand.headlineWords.map((word, idx) => (
-                <motion.span
-                  key={`${word}-${idx}`}
-                  custom={idx}
-                  initial="hidden"
-                  animate="visible"
-                  variants={wordVariants}
-                  whileHover={{ y: -4, color: '#E76F51' }}
-                  transition={{ type: 'spring', stiffness: 360, damping: 16 }}
-                  className={
-                    word === 'Analog.Ijat'
-                      ? 'italic text-terracotta'
-                      : word === 'Ijat'
-                        ? 'underline decoration-butter decoration-[6px] underline-offset-4'
-                        : ''
-                  }
+              <span className="mt-2 inline-block">
+                <DragSelectReveal
+                  delay={0.22}
+                  badgeText="Ctrl+C · Analog.Ijat"
+                  highlightClass="bg-butter/65"
                 >
-                  {word}
-                </motion.span>
-              ))}
+                  <span className="italic text-terracotta">
+                    {PORTFOLIO_DATA.brand.studioName}
+                  </span>
+                </DragSelectReveal>
+              </span>
             </h1>
 
-            {/* Casual, Short Bio */}
             <motion.p
-              initial={{ opacity: 0, y: 18 }}
+              initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ type: 'spring', stiffness: 260, damping: 22, delay: 0.35 }}
-              className="mt-5 max-w-xl font-sans text-base font-medium leading-relaxed text-cocoa sm:text-lg"
+              transition={{ duration: 0.6, delay: 0.3 }}
+              className="mt-4 inline-flex items-center gap-2 rounded-full border border-espresso/15 bg-paper px-4 py-1.5 font-sans text-sm font-bold text-espresso shadow-sm"
+            >
+              <span>{PORTFOLIO_DATA.brand.photographerName}</span>
+            </motion.p>
+
+            <motion.p
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.65, delay: 0.38 }}
+              className="mt-5 max-w-lg font-sans text-base font-medium leading-relaxed text-cocoa sm:text-[17px]"
             >
               {PORTFOLIO_DATA.brand.bio}
             </motion.p>
 
-            {/* Quick Fun Category Chips */}
+            {/* Tombol Aksi Utama */}
             <motion.div
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ type: 'spring', stiffness: 260, damping: 22, delay: 0.45 }}
-              className="mt-5 flex flex-wrap gap-2"
-            >
-              {PORTFOLIO_DATA.focusCards.map((item) => (
-                <motion.button
-                  key={item.id}
-                  type="button"
-                  whileHover={{ y: -3, scale: 1.05 }}
-                  whileTap={{ scale: 0.94 }}
-                  transition={{ type: 'spring', stiffness: 360, damping: 16 }}
-                  onClick={() => onNavigate?.('karya', item.id)}
-                  className={`rounded-full border border-espresso/15 px-3.5 py-1.5 font-sans text-xs font-bold shadow-sm ${
-                    TONE_PILLS[item.tone] || TONE_PILLS.butter
-                  }`}
-                >
-                  # {item.title}
-                </motion.button>
-              ))}
-            </motion.div>
-
-            {/* Bouncy Primary CTA Buttons */}
-            <motion.div
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ type: 'spring', stiffness: 260, damping: 20, delay: 0.52 }}
+              transition={{ duration: 0.65, delay: 0.46 }}
               className="mt-8 flex flex-wrap items-center gap-3"
             >
               <motion.a
-                whileHover={{ y: -4, scale: 1.04 }}
-                whileTap={{ scale: 0.94 }}
-                transition={{ type: 'spring', stiffness: 380, damping: 16 }}
+                whileHover={{ y: -3, scale: 1.03 }}
+                whileTap={{ scale: 0.95 }}
+                transition={{ type: 'spring', stiffness: 360, damping: 18 }}
                 href={createWhatsAppLink(
-                  'Halo Ijat (Analog.Ijat), saya mau tanya jadwal foto dong!'
+                  'Halo Ijat (Analog.Ijat), saya mau tanya jadwal foto wisuda dong!'
                 )}
                 target="_blank"
                 rel="noreferrer"
@@ -253,173 +224,151 @@ export default function HeroSection({ onNavigate, onShutterSnap }) {
 
               <motion.button
                 type="button"
-                whileHover={{ y: -4, scale: 1.04 }}
-                whileTap={{ scale: 0.94 }}
-                transition={{ type: 'spring', stiffness: 380, damping: 16 }}
-                onClick={() => onNavigate?.('karya')}
+                whileHover={{ y: -3, scale: 1.03 }}
+                whileTap={{ scale: 0.95 }}
+                transition={{ type: 'spring', stiffness: 360, damping: 18 }}
+                onClick={() => onNavigate?.('paket')}
                 className="inline-flex items-center gap-2 rounded-full border-2 border-espresso/20 bg-butter px-6 py-3.5 font-sans text-sm font-bold text-espresso shadow-sm transition-colors hover:bg-peach-soft"
               >
-                <span>Lihat Karya</span>
+                <span>Lihat Paket Wisuda</span>
                 <ArrowDown className="h-4 w-4" aria-hidden="true" />
               </motion.button>
             </motion.div>
-          </div>
 
-          {/* Right Column: Interactive Floating Polaroid Deck with Parallax & Click-to-Switch Style */}
-          <div className="relative mx-auto w-full max-w-md pt-4 lg:col-span-6 lg:max-w-lg">
-            {/* Floating Parallax Camera Sticker (Top-Left) */}
+            {/* Pintasan Ringkas */}
             <motion.div
-              style={{ x: stickerCX, y: stickerCY }}
-              className="pointer-events-none absolute -left-2 -top-2 z-20 sm:-left-5"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.56 }}
+              className="mt-7 flex flex-wrap gap-2 border-t border-line pt-5"
             >
-              <motion.span
-                animate={{ rotate: [-6, 4, -6], y: [0, -5, 0] }}
-                transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
-                className="inline-flex items-center gap-1.5 rounded-full border-2 border-espresso/20 bg-butter px-3.5 py-1.5 font-sans text-xs font-bold text-espresso shadow-soft"
-              >
-                <Sparkles className="h-3.5 w-3.5 text-terracotta" aria-hidden="true" />
-                <span>{currentCard.styleLabel}</span>
-              </motion.span>
-            </motion.div>
-
-            {/* Animated "Cekrek!" Pop Badge when Polaroid is clicked */}
-            <AnimatePresence>
-              {snapCount > 0 && cardFlash && (
-                <motion.div
-                  key={snapCount}
-                  initial={{ opacity: 0, scale: 0.6, y: 12, rotate: -10 }}
-                  animate={{ opacity: 1, scale: 1.08, y: -14, rotate: 6 }}
-                  exit={{ opacity: 0, scale: 0.85, y: -28 }}
-                  transition={{ type: 'spring', stiffness: 420, damping: 18 }}
-                  className="pointer-events-none absolute right-2 top-0 z-30 rounded-full bg-terracotta px-4 py-1.5 font-sans text-xs font-extrabold text-paper shadow-editorial"
-                >
-                  Cekrek! ✨
-                </motion.div>
-              )}
-            </AnimatePresence>
-
-            <div className="relative mx-auto h-[420px] w-full max-w-[350px] sm:h-[470px] sm:max-w-[390px]">
-              {/* Back-Left Peeking Polaroid */}
-              <motion.div
-                style={{ x: stickerAX, y: stickerAY }}
-                animate={{ rotate: -8 }}
-                className="pointer-events-none absolute -left-5 top-10 hidden w-[78%] rounded-2xl border border-espresso/15 bg-paper p-3 pb-9 shadow-polaroid sm:block"
-              >
-                <PortfolioImage
-                  src={backCard.src}
-                  alt={backCard.alt}
-                  label={backCard.caption}
-                  tone={backCard.tone}
-                  compact
-                  className="aspect-[4/4.5] rounded-xl"
-                />
-              </motion.div>
-
-              {/* Back-Right Peeking Polaroid */}
-              <motion.div
-                style={{ x: stickerBX, y: stickerBY }}
-                animate={{ rotate: 7.5 }}
-                className="pointer-events-none absolute -right-5 top-8 hidden w-[78%] rounded-2xl border border-espresso/15 bg-paper p-3 pb-9 shadow-polaroid sm:block"
-              >
-                <PortfolioImage
-                  src={nextCard.src}
-                  alt={nextCard.alt}
-                  label={nextCard.caption}
-                  tone={nextCard.tone}
-                  compact
-                  className="aspect-[4/4.5] rounded-xl"
-                />
-              </motion.div>
-
-              {/* Main Interactive Clickable Polaroid */}
-              <motion.button
-                type="button"
-                key={currentCard.id}
-                onClick={() => triggerSnap()}
-                initial={{ opacity: 0.75, scale: 0.93, rotate: currentCard.rotate - 4 }}
-                animate={{
-                  opacity: 1,
-                  scale: 1,
-                  rotate: currentCard.rotate,
-                  y: [0, -7, 0],
-                }}
-                whileHover={{
-                  rotate: 0,
-                  scale: 1.03,
-                  y: -10,
-                  transition: { type: 'spring', stiffness: 320, damping: 17 },
-                }}
-                whileTap={{ scale: 0.96 }}
-                transition={{
-                  opacity: { duration: 0.22 },
-                  scale: { type: 'spring', stiffness: 300, damping: 20 },
-                  rotate: { type: 'spring', stiffness: 260, damping: 18 },
-                  y: { duration: 4.8, repeat: Infinity, ease: 'easeInOut' },
-                }}
-                aria-label="Klik polaroid untuk ganti foto dan gaya filter"
-                className={`group relative z-10 block w-full cursor-pointer rounded-2xl border-2 border-espresso/15 p-3.5 pb-5 text-left shadow-polaroid transition-colors sm:p-4 sm:pb-6 ${currentCard.frameClass}`}
-              >
-                {/* Local Flash Overlay inside Polaroid */}
-                <AnimatePresence>
-                  {cardFlash && (
-                    <motion.div
-                      initial={{ opacity: 0.85 }}
-                      animate={{ opacity: 0 }}
-                      exit={{ opacity: 0 }}
-                      transition={{ duration: 0.25 }}
-                      className="pointer-events-none absolute inset-0 z-20 rounded-2xl bg-paper"
-                    />
-                  )}
-                </AnimatePresence>
-
-                <div className="overflow-hidden rounded-xl bg-sand">
-                  <PortfolioImage
-                    src={currentCard.src}
-                    alt={currentCard.alt}
-                    label={currentCard.caption}
-                    tone={currentCard.tone}
-                    priority
-                    className="aspect-[4/4.4]"
-                    imgClassName={`transition-all duration-500 group-hover:scale-105 ${currentCard.filterClass}`}
-                  />
-                </div>
-
-                <div className="mt-4 flex items-center justify-between gap-2 px-1">
-                  <div>
-                    <p className="font-hand text-2xl font-bold leading-none text-espresso">
-                      {currentCard.caption}
-                    </p>
-                    <p className="mt-1 font-sans text-xs font-semibold text-cocoa">
-                      Klik buat ganti foto &amp; efek
-                    </p>
-                  </div>
-                  <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-butter text-espresso transition group-hover:rotate-90 group-hover:bg-terracotta group-hover:text-paper">
-                    <RefreshCw className="h-4 w-4" aria-hidden="true" />
-                  </span>
-                </div>
-              </motion.button>
-            </div>
-
-            {/* Interactive Style Switcher Pills under Polaroid */}
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
-              {polaroids.map((item, idx) => (
+              {[
+                { label: 'Wisuda Keluarga', target: 'galeri-keluarga', bg: 'bg-butter-soft' },
+                { label: 'Bareng Teman', target: 'galeri-teman', bg: 'bg-peach-soft' },
+                { label: 'Momen Lainnya', target: 'galeri-lainnya', bg: 'bg-sage-soft' },
+                { label: 'Booking Custom', target: 'booking-custom', bg: 'bg-[#FBE4DC]' },
+              ].map((chip) => (
                 <motion.button
-                  key={item.id}
+                  key={chip.label}
                   type="button"
-                  whileHover={{ scale: 1.06 }}
-                  whileTap={{ scale: 0.94 }}
-                  onClick={() => triggerSnap(idx)}
-                  className={`rounded-full px-3 py-1 font-sans text-xs font-bold transition ${
-                    idx === activeIdx
-                      ? 'bg-espresso text-paper shadow-sm'
-                      : 'border border-espresso/15 bg-paper text-cocoa hover:bg-butter-soft hover:text-espresso'
-                  }`}
+                  whileHover={{ y: -2, scale: 1.04 }}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={() => onNavigate?.(chip.target)}
+                  className={`rounded-full border border-espresso/15 px-3.5 py-1.5 font-sans text-xs font-bold text-espresso ${chip.bg}`}
                 >
-                  {item.styleLabel}
+                  # {chip.label}
                 </motion.button>
               ))}
-            </div>
+            </motion.div>
           </div>
+
+          {/* Kolom Kanan (7 col): Bingkai 3 Foto Lebih Besar & Memenuhi Layar */}
+          <motion.div
+            style={{ x: photoDriftX, y: photoDriftY }}
+            className="relative lg:col-span-7"
+          >
+            {/* Aksen Topi Toga + Starburst Melayang */}
+            <motion.div
+              style={{ x: capBX, y: capBY }}
+              aria-hidden="true"
+              className="pointer-events-none absolute -right-3 -top-5 z-30"
+            >
+              <motion.div
+                animate={{ y: [0, -12, 0], rotate: [8, -12, 8] }}
+                transition={{ duration: 3.6, repeat: Infinity, ease: 'easeInOut' }}
+                className="flex items-center gap-1 rounded-full border-2 border-espresso/15 bg-butter px-3 py-1.5 shadow-soft"
+              >
+                <GraduationCapSvg className="h-7 w-7" />
+                <Sparkles className="h-4 w-4 text-terracotta" />
+              </motion.div>
+            </motion.div>
+
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -bottom-5 -left-4 z-30"
+            >
+              <StarburstDoodle className="h-11 w-11 text-butter drop-shadow-sm" />
+            </div>
+
+            {/* 1 Kartu Galeri Terpadu Skala Penuh (1 caption bersih di bawah) */}
+            <motion.figure
+              custom={0.12}
+              initial="hidden"
+              animate="visible"
+              variants={smoothReveal}
+              className="rounded-3xl border border-espresso/15 bg-paper p-3.5 pb-4 shadow-polaroid sm:p-4 sm:pb-5"
+            >
+              <div className="grid grid-cols-12 gap-3.5">
+                {/* Foto 01: Potret Utama Zahrizzat */}
+                <motion.div
+                  whileHover={{ scale: 1.015 }}
+                  transition={{ type: 'spring', stiffness: 300, damping: 22 }}
+                  className="group relative col-span-12 overflow-hidden rounded-2xl bg-sand sm:col-span-7"
+                >
+                  <span className="absolute left-3.5 top-3.5 z-10 rounded-full bg-butter px-2.5 py-0.5 font-sans text-[11px] font-extrabold text-espresso shadow-sm">
+                    01
+                  </span>
+                  <PortfolioImage
+                    src={portrait.src}
+                    alt={portrait.alt}
+                    tone={portrait.tone}
+                    priority
+                    compact
+                    className="h-[360px] w-full sm:h-[450px] lg:h-[514px]"
+                    imgClassName="transition-transform duration-700 group-hover:scale-105"
+                  />
+                </motion.div>
+
+                {/* Foto 02 & 03: Tumpuk Presisi Pas Tinggi Foto 01 */}
+                <div className="col-span-12 grid grid-cols-2 gap-3.5 sm:col-span-5 sm:grid-cols-1">
+                  <motion.div
+                    whileHover={{ scale: 1.02 }}
+                    transition={{ type: 'spring', stiffness: 300, damping: 22 }}
+                    className="group relative overflow-hidden rounded-2xl bg-sand"
+                  >
+                    <span className="absolute left-3.5 top-3.5 z-10 rounded-full bg-paper/90 px-2 py-0.5 font-sans text-[10px] font-extrabold text-espresso shadow-sm">
+                      02
+                    </span>
+                    <PortfolioImage
+                      src={action.src}
+                      alt={action.alt}
+                      tone={action.tone}
+                      priority
+                      compact
+                      className="h-[175px] w-full sm:h-[218px] lg:h-[250px]"
+                      imgClassName="transition-transform duration-700 group-hover:scale-105"
+                    />
+                  </motion.div>
+
+                  <motion.div
+                    whileHover={{ scale: 1.02 }}
+                    transition={{ type: 'spring', stiffness: 300, damping: 22 }}
+                    className="group relative overflow-hidden rounded-2xl bg-sand"
+                  >
+                    <span className="absolute left-3.5 top-3.5 z-10 rounded-full bg-paper/90 px-2 py-0.5 font-sans text-[10px] font-extrabold text-espresso shadow-sm">
+                      03
+                    </span>
+                    <PortfolioImage
+                      src={creative.src}
+                      alt={creative.alt}
+                      tone={creative.tone}
+                      compact
+                      className="h-[175px] w-full sm:h-[218px] lg:h-[250px]"
+                      imgClassName="transition-transform duration-700 group-hover:scale-105"
+                    />
+                  </motion.div>
+                </div>
+              </div>
+
+              {/* Satu-satunya Caption Bersih di Bawah Kolase */}
+              <figcaption className="mt-4 flex items-center justify-between gap-2 px-1">
+                <span className="font-hand text-2xl font-bold leading-none text-espresso sm:text-[1.7rem]">
+                  {PORTFOLIO_DATA.brand.photoLabel}
+                </span>
+                <SparkleDoodle className="h-5 w-5 text-terracotta" delay={0.5} />
+              </figcaption>
+            </motion.figure>
+          </motion.div>
         </div>
       </div>
     </section>

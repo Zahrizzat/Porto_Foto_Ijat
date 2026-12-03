@@ -1,83 +1,143 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { MotionConfig, AnimatePresence, motion } from 'framer-motion';
-import { CheckCircle2, MessageCircle, X } from 'lucide-react';
+import { CheckCircle2, MessageCircle } from 'lucide-react';
 import Navbar from './components/Navbar';
 import HeroSection from './components/HeroSection';
-import SeriesSection from './components/SeriesSection';
-import CraftSection from './components/CraftSection';
-import PriceListPdfSection from './components/PriceListPdfSection';
-import BookingContactSection from './components/BookingContactSection';
-import PortfolioImage from './components/PortfolioImage';
+import GraduationGallerySection from './components/GraduationGallerySection';
+import PackagesSection from './components/PackagesSection';
+import ContactBookingSection from './components/ContactBookingSection';
 import { CategoryMarquee, ShutterFlashOverlay } from './components/Decorations';
 import { PORTFOLIO_DATA, createWhatsAppLink } from './data/portfolioData';
+
+/**
+ * Scroll vertikal halus (ke atas maupun ke bawah) dengan easing kubik mulus
+ */
+function easeInOutCubic(t) {
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}
 
 export default function App() {
   const [activeSection, setActiveSection] = useState('profil');
   const [selectedPackage, setSelectedPackage] = useState(null);
   const [toastMessage, setToastMessage] = useState(null);
   const [shutterFlashKey, setShutterFlashKey] = useState(0);
-  const [craftLightbox, setCraftLightbox] = useState(null);
+  const scrollRafRef = useRef(0);
 
   const triggerShutterFlash = useCallback(() => {
     setShutterFlashKey((prev) => prev + 1);
   }, []);
 
-  const handleNavigate = useCallback((sectionId, categoryId) => {
-    if (categoryId) {
-      const targetSeries = categoryId === 'wisuda' ? 'seri-01' : 'seri-04';
-      document.getElementById(targetSeries)?.scrollIntoView({
-        behavior: 'smooth',
-        block: 'start',
-      });
-      return;
+  const handleNavigate = useCallback((targetId) => {
+    const el = document.getElementById(targetId);
+    if (!el) return;
+
+    // Jika target adalah salah satu tab utama, langsung sorot tabnya
+    if (PORTFOLIO_DATA.navLinks.some((link) => link.id === targetId)) {
+      setActiveSection(targetId);
     }
-    document.getElementById(sectionId)?.scrollIntoView({
-      behavior: 'smooth',
-      block: 'start',
-    });
-  }, []);
 
-  const handleJumpSeries = useCallback((seriesIndex) => {
-    document.getElementById(`seri-${seriesIndex}`)?.scrollIntoView({
-      behavior: 'smooth',
-      block: 'start',
-    });
-  }, []);
+    if (scrollRafRef.current) {
+      cancelAnimationFrame(scrollRafRef.current);
+      scrollRafRef.current = 0;
+    }
 
-  const handleSelectPackage = useCallback((pkgLabel) => {
-    setSelectedPackage(pkgLabel);
-    document.getElementById('kontak')?.scrollIntoView({
-      behavior: 'smooth',
-      block: 'start',
-    });
-  }, []);
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  useEffect(() => {
-    const sectionIds = PORTFOLIO_DATA.navLinks.map((link) => link.id);
-    const elements = sectionIds
-      .map((id) => document.getElementById(id))
-      .filter(Boolean);
-
-    if (!elements.length) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-
-        if (visible[0]?.target?.id) {
-          setActiveSection(visible[0].target.id);
-        }
-      },
-      {
-        rootMargin: '-25% 0px -50% 0px',
-        threshold: [0.1, 0.25, 0.5],
-      }
+    const navOffset = targetId === 'profil' ? 0 : 76;
+    const targetY = Math.max(
+      0,
+      el.getBoundingClientRect().top + window.scrollY - navOffset
     );
 
-    elements.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
+    if (prefersReduced) {
+      window.scrollTo(0, targetY);
+      return;
+    }
+
+    const startY = window.scrollY;
+    const distance = targetY - startY;
+    if (Math.abs(distance) < 2) return;
+
+    const duration = Math.min(820, Math.max(460, Math.abs(distance) * 0.45));
+    const startTime = performance.now();
+
+    const animateScroll = (now) => {
+      const elapsed = now - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      const nextY = startY + distance * easeInOutCubic(progress);
+      window.scrollTo(0, nextY);
+
+      if (progress < 1) {
+        scrollRafRef.current = requestAnimationFrame(animateScroll);
+      } else {
+        scrollRafRef.current = 0;
+      }
+    };
+
+    scrollRafRef.current = requestAnimationFrame(animateScroll);
+  }, []);
+
+  const handleSelectForCalendar = useCallback(
+    (pkgLabel) => {
+      setSelectedPackage(pkgLabel);
+      handleNavigate('kontak');
+    },
+    [handleNavigate]
+  );
+
+  // Hentikan animasi scroll otomatis jika user mulai scroll manual di tengah perjalanan
+  useEffect(() => {
+    const stopAutoScroll = () => {
+      if (scrollRafRef.current) {
+        cancelAnimationFrame(scrollRafRef.current);
+        scrollRafRef.current = 0;
+      }
+    };
+    window.addEventListener('wheel', stopAutoScroll, { passive: true });
+    window.addEventListener('touchstart', stopAutoScroll, { passive: true });
+    return () => {
+      window.removeEventListener('wheel', stopAutoScroll);
+      window.removeEventListener('touchstart', stopAutoScroll);
+      stopAutoScroll();
+    };
+  }, []);
+
+  // Scroll-spy presisi berbasis posisi garis baca (akurat untuk bagian tinggi seperti Galeri)
+  useEffect(() => {
+    const sectionIds = PORTFOLIO_DATA.navLinks.map((link) => link.id);
+
+    const updateActiveFromScroll = () => {
+      const probeY = Math.min(window.innerHeight * 0.36, 280);
+
+      // Jika sudah sangat dekat dengan dasar halaman, aktifkan tab terakhir (Kontak)
+      const nearBottom =
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40;
+      if (nearBottom) {
+        setActiveSection(sectionIds[sectionIds.length - 1]);
+        return;
+      }
+
+      let current = sectionIds[0];
+      for (const id of sectionIds) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= probeY) {
+          current = id;
+        }
+      }
+      setActiveSection(current);
+    };
+
+    updateActiveFromScroll();
+    window.addEventListener('scroll', updateActiveFromScroll, { passive: true });
+    window.addEventListener('resize', updateActiveFromScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', updateActiveFromScroll);
+      window.removeEventListener('resize', updateActiveFromScroll);
+    };
   }, []);
 
   useEffect(() => {
@@ -86,22 +146,9 @@ export default function App() {
     return () => clearTimeout(timer);
   }, [toastMessage]);
 
-  useEffect(() => {
-    const onKeyDown = (e) => {
-      if (e.key === 'Escape') setCraftLightbox(null);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
-
   return (
     <MotionConfig reducedMotion="user">
       <div className="relative min-h-screen bg-cream text-espresso">
-        <div
-          aria-hidden="true"
-          className="warm-grain pointer-events-none fixed inset-0 z-40 opacity-65"
-        />
-
         <ShutterFlashOverlay flashKey={shutterFlashKey} />
 
         <a
@@ -114,75 +161,18 @@ export default function App() {
         <Navbar activeSection={activeSection} onNavigate={handleNavigate} />
 
         <main id="main-content" className="relative z-10">
-          <HeroSection
-            onNavigate={handleNavigate}
-            onShutterSnap={triggerShutterFlash}
-          />
+          <HeroSection onNavigate={handleNavigate} />
           <CategoryMarquee />
-          <SeriesSection onShutterSnap={triggerShutterFlash} />
-          <CraftSection
-            onJumpSeries={handleJumpSeries}
-            onOpenLightbox={(photo) => {
-              triggerShutterFlash();
-              setCraftLightbox(photo);
-            }}
-          />
-          <PriceListPdfSection onSelectPackage={handleSelectPackage} />
-          <BookingContactSection
+          <GraduationGallerySection onShutterSnap={triggerShutterFlash} />
+          <PackagesSection onSelectForCalendar={handleSelectForCalendar} />
+          <ContactBookingSection
             preselectedPackage={selectedPackage}
             onCopySuccess={setToastMessage}
+            onNavigate={handleNavigate}
           />
         </main>
 
-        {/* Craft Feature Lightbox */}
-        <AnimatePresence>
-          {craftLightbox && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setCraftLightbox(null)}
-              className="fixed inset-0 z-50 flex items-center justify-center bg-espresso/70 p-4 backdrop-blur-sm"
-              role="dialog"
-              aria-modal="true"
-              aria-label={craftLightbox.alt}
-            >
-              <motion.div
-                initial={{ opacity: 0, scale: 0.93, y: 12 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.94 }}
-                transition={{ type: 'spring', stiffness: 320, damping: 24 }}
-                onClick={(e) => e.stopPropagation()}
-                className="relative w-full max-w-2xl rounded-2xl bg-paper p-4 pb-5 shadow-polaroid"
-              >
-                <button
-                  type="button"
-                  onClick={() => setCraftLightbox(null)}
-                  aria-label="Tutup tampilan foto"
-                  className="absolute right-4 top-4 z-20 flex h-9 w-9 items-center justify-center rounded-full bg-butter text-espresso shadow-sm transition hover:bg-terracotta hover:text-paper"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-                <div className="overflow-hidden rounded-xl bg-sand">
-                  <PortfolioImage
-                    src={craftLightbox.src}
-                    alt={craftLightbox.alt}
-                    label={craftLightbox.tag}
-                    meta={craftLightbox.note}
-                    tone={craftLightbox.tone}
-                    className="max-h-[70vh] w-full"
-                    imgClassName="object-contain bg-sand"
-                  />
-                </div>
-                <p className="mt-3 px-1 font-hand text-2xl font-semibold text-espresso">
-                  {craftLightbox.note}
-                </p>
-              </motion.div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {/* Bouncy Floating WA Button */}
+        {/* Tombol Cepat WhatsApp Mengambang */}
         <motion.a
           initial={{ opacity: 0, scale: 0.85 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -190,7 +180,7 @@ export default function App() {
           whileHover={{ y: -3, scale: 1.07 }}
           whileTap={{ scale: 0.94 }}
           href={createWhatsAppLink(
-            'Halo Ijat (Analog.Ijat), saya mau tanya jadwal foto dong!'
+            'Halo Ijat (Analog.Ijat), saya mau tanya jadwal foto wisuda dong!'
           )}
           target="_blank"
           rel="noreferrer"
@@ -201,7 +191,7 @@ export default function App() {
           <span className="hidden sm:inline">Chat WA</span>
         </motion.a>
 
-        {/* Copy Toast ("Tersalin") */}
+        {/* Notifikasi Salin ("Tersalin") */}
         <AnimatePresence>
           {toastMessage && (
             <motion.div
